@@ -8,6 +8,8 @@ Spoken conversations can be difficult to follow when they are fast, masked, or b
 
 This is a working hackathon prototype, not a medical device or a substitute for a qualified interpreter. No user-testing results, impact statistics, or endorsements are claimed.
 
+**Try it:** https://vpgkotaro-jpg.github.io/countertalk/ · **Source:** https://github.com/vpgkotaro-jpg/countertalk
+
 ## Built for Hack4Service: AcessHack (December 2026)
 
 **Author:** Kotaro Kurosaki (Rikkyo University)
@@ -115,7 +117,11 @@ This is an implementation checklist, **not** a claim of WCAG conformance or comp
 - Spacing mode uses 0.12em letter spacing, 0.16em word spacing, 1.6 line height, and 2em paragraph spacing, based on WCAG 1.4.12 spacing values. Long content stays accessible through reflow or pane scrolling.
 - Screen-reader focus, reading order, announcement timing, voice input, speech output, microphone permission handling, clipboard/download behavior, and touch interaction still need end-to-end testing.
 
-**Screen-reader testing and real-counter testing have NOT been done yet.** No real-browser visual, keyboard, 320px, 200%-zoom, microphone, or offline-reload testing was performed for this delivery. Automated unit checks cannot establish those results.
+### Checked in a real browser (11 December 2026, Chrome, scripted)
+
+On the public page, driven by a script in desktop Chrome: the sample conversation plays and fills both panes and the transcript; typed messages from each side appear on the other side; a quick phrase is shown with one press; table mode rotates the far pane by 180° and side-by-side mode removes the rotation; English/Japanese switching updates the interface and `lang`; the high-contrast theme renders yellow on black; at a 320 CSS-pixel viewport there is no horizontal overflow; no visible button, select, or text field is smaller than 44 × 44 CSS pixels; Tab reaches My side before Their side; after the first load the page reloads and the sample runs with the network switched off; the console shows no errors.
+
+**Screen-reader testing and real-counter testing have NOT been done yet.** Also not yet checked: 200% zoom, microphone permission and live speech recognition, speech output, clipboard copy and file download, touch devices, and browsers other than Chrome. A scripted check is not a substitute for testing with the people the tool is meant for.
 
 A useful manual test session should exercise both layouts in both languages; keyboard-only phrase creation/edit/deletion; long text and spacing in each theme at 320px/200% zoom; VoiceOver or NVDA log reading; microphone denial and Escape during permission requests; reduced-motion sample and alerts; persistence opt-in/opt-out across reloads; and an offline reload after initial caching.
 
