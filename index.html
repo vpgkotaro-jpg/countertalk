@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#145d4b">
+  <meta name="description" content="CounterTalk: an accessible, two-way conversation board for one shared device.">
+  <title>CounterTalk — every voice, both sides</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#my-input" data-i18n="skip">Skip to my side</a>
+  <header class="site-header wrap">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">ct</span><div><h1>CounterTalk<span aria-hidden="true">.</span></h1><p data-i18n="tagline">A little space for understanding.</p></div></div>
+    <label class="language-control"><span data-i18n="language">Language / 言語</span>
+      <select id="language"><option value="en" lang="en">English</option><option value="ja" lang="ja">日本語</option></select>
+    </label>
+  </header>
+  <main id="main" class="wrap">
+    <section class="intro" aria-labelledby="intro-title">
+      <div><p class="eyebrow" data-i18n="eyebrow">ONE DEVICE. BOTH SIDES. EVERY VOICE.</p><h2 id="intro-title" data-i18n="instructions">One screen, an equal conversation.</h2><p data-i18n="intro">Place your device between you. Type, show, and take the conversation at your own pace.</p></div>
+      <div class="sample-area"><button id="sample" class="primary" aria-describedby="sample-note" data-i18n="sample">Try the sample conversation</button><p id="sample-note" class="small" data-i18n="sampleNote">Six fictional pharmacy messages. No microphone needed.</p></div>
+    </section>
+    <noscript><p class="notice">CounterTalk needs JavaScript for the conversation board. All application code is included locally. / 会話ボードを使うにはJavaScriptが必要です。</p></noscript>
+    <p id="status" class="status" role="status" aria-live="polite" aria-atomic="true"></p>
+    <p id="storage-error" class="notice" role="status" hidden></p>
+    <div class="board-toolbar"><p id="mode-hint" class="small">Table mode · Their side is upside down for the person opposite you. Keyboard order starts at My side.</p><button id="mode-toggle" aria-describedby="mode-hint">Use side-by-side mode</button></div>
+
+    <!-- DOM order deliberately starts with My side, regardless of visual layout. -->
+    <div id="board" class="board" data-mode="table">
+      <section id="my-pane" class="pane my-pane" aria-labelledby="my-title">
+        <header class="pane-header"><div><p class="eyebrow" data-i18n="meHint">Type here → they read it</p><h2 id="my-title" data-i18n="me">My side</h2></div><span class="side-number" aria-hidden="true">01</span></header>
+        <div class="message-shell"><h3 id="my-message-label" class="message-label" data-i18n="fromThem">Their reply</h3><div id="my-message" class="message" tabindex="0" role="region" aria-labelledby="my-message-label"><p class="placeholder" data-i18n="emptyMe">Their reply will appear here.</p></div></div>
+        <div id="interim" class="interim" hidden><span class="small" data-i18n="interim">Draft speech · may change</span><p id="interim-text"></p></div>
+        <form id="my-form" class="composer" novalidate>
+          <label for="my-input" data-i18n="message">Your message</label>
+          <div class="compose-row"><textarea id="my-input" rows="2" aria-describedby="my-input-hint my-error" enterkeyhint="enter"></textarea><button type="submit" class="primary" data-i18n="show">Show</button></div>
+          <p id="my-input-hint" class="small" data-i18n="inputHint">Up to 1,200 characters. Ctrl / ⌘ + Enter to show.</p><p id="my-error" class="error" role="alert" hidden></p>
+        </form>
+        <div id="speak-controls"><label class="check"><input id="speak" type="checkbox"><span data-i18n="speak">Speak my messages aloud</span></label><p class="small" data-i18n="speakNote">Uses a local device voice when available. Some browser voices may use an online service.</p></div>
+        <p id="speak-unavailable" class="small" data-i18n="speakUnavailable" hidden>Speech synthesis is not available in this browser.</p>
+        <button id="alert-button" class="alert-button" aria-describedby="alert-hint" data-i18n="alert">Hold / tap to alert</button><p id="alert-hint" class="small" data-i18n="alertHint">A gentle border pulse gets their attention. With reduced motion, a still banner appears.</p>
+      </section>
+
+      <section id="their-pane" class="pane their-pane" aria-labelledby="their-title">
+        <header class="pane-header"><div><p class="eyebrow" data-i18n="themHint">Type here → I read it</p><h2 id="their-title" data-i18n="them">Their side</h2></div><span class="side-number" aria-hidden="true">02</span></header>
+        <div id="attention" class="attention" role="status" aria-live="polite" hidden><strong data-i18n="alertBanner">Please look at the screen</strong><button id="dismiss-alert" data-i18n="dismiss">Dismiss alert</button></div>
+        <div class="message-shell"><h3 id="their-message-label" class="message-label" data-i18n="fromMe">My message</h3><div id="their-message" class="message" tabindex="0" role="region" aria-labelledby="their-message-label"><p class="placeholder" data-i18n="emptyThem">Your message will appear here.</p></div></div>
+        <form id="their-form" class="composer" novalidate>
+          <label for="their-input" data-i18n="reply">Your reply</label>
+          <div class="compose-row"><textarea id="their-input" rows="2" aria-describedby="their-input-hint their-error" enterkeyhint="enter"></textarea><button type="submit" class="primary" data-i18n="showReply">Show reply</button></div>
+          <p id="their-input-hint" class="small" data-i18n="inputHint">Up to 1,200 characters. Ctrl / ⌘ + Enter to show.</p><p id="their-error" class="error" role="alert" hidden></p>
+        </form>
+        <div class="listen-row"><button id="listen" aria-describedby="speech-privacy listen-status" aria-pressed="false" data-i18n="listen">Listen</button><p id="listen-status" class="small" role="status" data-i18n="ready">Microphone off.</p></div>
+        <p id="speech-privacy" class="privacy-note" data-i18n="privacySpeech">Speech recognition is provided by your browser. In Chrome the audio is sent to Google's servers for recognition. Typing always works and stays on this device.</p>
+      </section>
+    </div>
+
+    <section class="phrases-section panel" aria-labelledby="phrases-title">
+      <header class="section-header"><div><p class="eyebrow">COUNTERTALK / <span data-i18n="phrases">Quick phrases</span></p><h2 id="phrases-title" data-i18n="phrases">Quick phrases</h2><p class="small" data-i18n="phrasesHint">Tap a phrase to show it to the person opposite you.</p></div><label class="check"><input id="both" type="checkbox"><span data-i18n="both">Show both languages</span></label></header>
+      <div class="category-control"><label for="category" data-i18n="situation">Situation</label><select id="category"><option value="pharmacy" data-i18n="pharmacy">Pharmacy</option><option value="clinic" data-i18n="clinic">Clinic</option><option value="office" data-i18n="office">Public office</option><option value="general" data-i18n="general">General</option></select></div>
+      <div id="phrase-grid" class="phrase-grid"></div>
+      <details id="phrase-manager"><summary data-i18n="manage">Add or edit your phrases</summary><div class="details-content">
+        <h3 data-i18n="customHeading">Your phrases</h3><p id="no-custom" class="small" data-i18n="noCustom">No custom phrases yet.</p><ul id="custom-list" class="custom-list"></ul>
+        <form id="phrase-form" novalidate><h3 id="phrase-form-title" data-i18n="add">Add phrase</h3><p id="phrase-help" class="small" data-i18n="phraseHelp">Fill in at least one language. Up to 240 characters per language; 60 saved phrases. Stored on this device.</p>
+          <div class="translation-fields"><label><span data-i18n="english">English phrase</span><textarea id="phrase-en" lang="en" rows="2" aria-describedby="phrase-help phrase-error"></textarea></label><label><span data-i18n="japanese">Japanese phrase</span><textarea id="phrase-ja" lang="ja" rows="2" aria-describedby="phrase-help phrase-error"></textarea></label></div>
+          <label for="phrase-category" data-i18n="situation">Situation</label><select id="phrase-category"><option value="pharmacy" data-i18n="pharmacy">Pharmacy</option><option value="clinic" data-i18n="clinic">Clinic</option><option value="office" data-i18n="office">Public office</option><option value="general" data-i18n="general">General</option></select>
+          <p id="phrase-error" class="error" role="alert" hidden></p><div class="button-row"><button type="submit" class="primary" data-i18n="save">Save phrase</button><button type="button" id="cancel-edit" data-i18n="cancel" hidden>Cancel edit</button></div>
+        </form>
+      </div></details>
+    </section>
+
+    <details class="settings panel"><summary data-i18n="settings">Display settings</summary><div class="settings-grid details-content">
+      <label><span data-i18n="textScale">Text scale</span><select id="scale"><option value="1" data-i18n="standard">Standard</option><option value="1.25" data-i18n="large">Large</option><option value="1.5" data-i18n="largest">Extra large</option></select></label>
+      <label><span data-i18n="theme">Theme</span><select id="theme"><option value="system" data-i18n="system">Match device</option><option value="light" data-i18n="light">Light</option><option value="dark" data-i18n="dark">Dark</option><option value="contrast" data-i18n="contrast">High contrast · black / yellow</option></select></label>
+      <label class="check"><input id="spacing" type="checkbox"><span data-i18n="spacing">More space between letters, words, and lines</span></label>
+    </div></details>
+
+    <section class="transcript-section panel" aria-labelledby="transcript-title"><header class="section-header"><div><h2 id="transcript-title" data-i18n="transcript">Conversation</h2><p class="small" data-i18n="transcriptHint">A written record, at your pace.</p></div><span id="message-count" class="count" aria-hidden="true">0</span></header>
+      <div id="transcript" role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversation"><ol id="transcript-list"></ol></div><p id="empty-log" class="small" data-i18n="emptyLog">Shown messages will be listed here.</p>
+      <div class="button-row"><button id="copy" data-i18n="copy">Copy transcript</button><button id="download" data-i18n="download">Download .txt</button><button id="clear" data-i18n="clear">Clear</button></div>
+      <div id="copy-panel" class="notice" hidden><label for="copy-text" data-i18n="copyText">Transcript to copy</label><textarea id="copy-text" rows="8" readonly></textarea><button id="close-copy" data-i18n="closeCopy">Close copy panel</button></div>
+      <label class="check"><input id="keep" type="checkbox" aria-describedby="keep-hint"><span data-i18n="keep">Keep on this device</span></label><p id="keep-hint" class="small" data-i18n="keepHint">Off by default. Turning this off removes the saved transcript; the current conversation stays until you clear it or close the page.</p>
+    </section>
+  </main>
+  <footer class="wrap site-footer"><p data-i18n="footer">Typed conversations stay on this device. No cookies, tracking, or analytics. Nothing is uploaded by CounterTalk; optional browser speech services may send audio or text to their provider.</p><p data-i18n="shared">Using a shared device? Clear the conversation when you finish.</p><p id="offline-status" class="small" role="status"></p><p class="footer-credit"><span data-i18n="about">Built for Hack4Service: AcessHack · December 2026</span><span>Kotaro Kurosaki · Rikkyo University</span></p></footer>
+</body>
+</html>
